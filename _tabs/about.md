@@ -1,15 +1,13 @@
 ---
-title: About
-icon: fas fa-info
+# the default layout is 'page'
+icon: fas fa-info-circle
 order: 4
 ---
 
-Hi there, I'm Barholomew. I'm 19 years old currently and I'm super  interested in automation, linux and Application Security.
+I'm Bartholomew, also known as Cloufish. I'm into DevOps and DevSecOps, and most of what I learn ends up running in my homelab: a Kubernetes cluster that I build and manage from Git.
 
-I concentrate on Mobile and Web Applications, want to get better in Bug Bounty and in DevSecOps - training many programmers to be more concious about security of their code.
+I'm also learning German and French, mostly by listening.
 
-I myself really like programming in python, bash, and now I'm getting more intrested in [nim programming language](https://nim-lang.org/)
+This blog is where I share what I learn about both.
 
-In my free-time I love singing, playing guitar and learning a language - currently Estonian. I keep telling myself that these hobbies will be profitable for me in future IT job, though It's probably not 100% true :D.
-
-I'm a 'productivity' freak, but believe me, what I'm saying about it doesn't always match up with the reality of procrastination ;P
+You can find my projects on [GitHub](https://github.com/Cloufish) and me on [LinkedIn](https://www.linkedin.com/in/cloufish).

@@ -1,14 +1,38 @@
-# hidden files
-.*
-!.github
-
-# jekyll cache
-_site
+# Bundler cache
+.bundle
 vendor
 
-# rubygem
+# Jekyll cache
+.jekyll-cache
+.jekyll-metadata
+_site
+
+# RubyGems
 *.gem
 
-# npm dependencies
+# NPM dependencies
 node_modules
 package-lock.json
+
+# IDE configurations
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+
+# Misc
+_sass/vendors
+assets/js/dist
+
+# Hidden system files
+*~
+.DS_Store
+Thumbs.db
+
+# Terraform: state and settings can hold secrets
+infra/.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+infra/backend.hcl
