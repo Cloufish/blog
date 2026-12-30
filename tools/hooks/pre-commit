@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#
+# Stop a commit that contains a private hostname. This repo is public.
+#
+# Turn on with: git config core.hooksPath tools/hooks
+
+set -eu
+
+check="$(cd "$(dirname "$0")/.." && pwd)/check-hostnames.sh"
+staged="$(mktemp -d)"
+trap 'rm -rf "$staged"' EXIT
+
+git diff --cached --name-only -z --diff-filter=ACMR |
+  git checkout-index -z --stdin --prefix="$staged/"
+
+(cd "$staged" && bash "$check" .) || {
+  echo "Commit stopped. Remove the hostname, for example by using example.com."
+  exit 1
+}

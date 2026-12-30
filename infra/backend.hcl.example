@@ -1,0 +1,6 @@
+# Copy to backend.hcl (ignored by Git) and fill in the storage account name.
+storage_account_name = ""
+container_name       = "tfstate"
+key                  = "blog.tfstate"
+use_azuread_auth     = true
+use_cli              = true

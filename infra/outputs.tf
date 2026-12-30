@@ -1,0 +1,10 @@
+output "default_host_name" {
+  description = "Azure's own address for the site. The DNS record points here."
+  value       = azurerm_static_web_app.blog.default_host_name
+}
+
+output "deployment_token" {
+  description = "Lets GitHub Actions deploy. Goes straight into a GitHub secret."
+  value       = azurerm_static_web_app.blog.api_key
+  sensitive   = true
+}
