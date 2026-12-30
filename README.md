@@ -1,6 +1,6 @@
 # Cloufish's Blog
 
-The source of [cloufish.xyz](https://cloufish.xyz), a blog about DevOps and language learning. It is built with [Jekyll](https://jekyllrb.com) and the [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) theme, and hosted on Azure Static Web Apps. The Azure setup is in [`infra/`](infra/).
+The source of [blog.cloufish.xyz](https://blog.cloufish.xyz), a blog about DevOps and language learning. It is built with [Jekyll](https://jekyllrb.com) and the [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) theme, and hosted on Azure Static Web Apps. The Azure setup is in [`infra/`](infra/).
 
 ## Add a post
 

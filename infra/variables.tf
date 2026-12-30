@@ -5,13 +5,13 @@ variable "location" {
 }
 
 variable "domain" {
-  description = "Main address of the blog. www is added next to it."
+  description = "Address of the blog."
   type        = string
-  default     = "cloufish.xyz"
+  default     = "blog.cloufish.xyz"
 }
 
-variable "custom_domains_enabled" {
-  description = "Attach the domains. Turn on only after the www DNS record points to Azure."
+variable "custom_domain_enabled" {
+  description = "Attach the domain. Its DNS record must point to Azure first, so set this to false when building from scratch."
   type        = bool
-  default     = false
+  default     = true
 }

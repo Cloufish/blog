@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Fail if any file mentions a subdomain of cloufish.xyz other than www.
+# Fail if any file mentions a subdomain of cloufish.xyz other than www and blog.
 # Prints where it is, never the name itself, because build logs are public.
 #
 # Usage: bash tools/check-hostnames.sh PATH...
@@ -25,7 +25,7 @@ if [[ $? -gt 1 ]]; then
   exit 2
 fi
 
-found="$(grep -viE ':www\.cloufish\.xyz$' <<<"$matches" | sed 's/:[^:]*$//' | sort -u)"
+found="$(grep -viE ':(www|blog)\.cloufish\.xyz$' <<<"$matches" | sed 's/:[^:]*$//' | sort -u)"
 
 if [[ -n $found ]]; then
   echo "Private hostname found in:"

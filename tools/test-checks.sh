@@ -74,11 +74,12 @@ commit_with_hook() { # staged text, [text in the working copy afterwards]
   git -C "$repo" commit -q -m test
 }
 
-expect 0 "root and www allowed" check_host "https://$D and https://www.$D"
+expect 0 "root, www and blog allowed" check_host "https://$D, https://www.$D and https://blog.$D"
 expect 1 "subdomain found" check_host "see https://private-app.$D/x"
 refute_output "private-app" "found hostname is not printed"
 expect 1 "nested and upper case found" check_host "A.B.${D^^}"
 expect 1 "subdomain next to www found" check_host "www.$D private-app.$D"
+expect 1 "name below blog found" check_host "private-app.blog.$D"
 expect 0 "similar domain ignored" check_host "my$D"
 expect 0 "wildcard text allowed" check_host "*.$D"
 expect 2 "hostname check needs a path" bash "$ROOT/tools/check-hostnames.sh"
@@ -93,7 +94,7 @@ expect 0 "accented name allowed" check_name 'über-été.md'
 expect 1 "hook blocks a staged hostname" commit_with_hook "https://private-app.$D"
 refute_output "private-app" "hook does not print the hostname"
 expect 1 "hook checks the staged version" commit_with_hook "https://private-app.$D" "clean"
-expect 0 "hook allows a clean commit" commit_with_hook "https://$D"
+expect 0 "hook allows a clean commit" commit_with_hook "https://blog.$D"
 
 echo "$passed passed, $failed failed"
 [[ $failed -eq 0 ]]

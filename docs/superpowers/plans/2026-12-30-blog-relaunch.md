@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Relaunch the blog empty, on current Chirpy, at `https://cloufish.xyz`, hosted on Azure Static Web Apps, with new posts listed in the GitHub profile README.
+**Goal:** Relaunch the blog empty, on current Chirpy, at `https://blog.cloufish.xyz`, hosted on Azure Static Web Apps, with new posts listed in the GitHub profile README.
 
 **Architecture:** Jekyll builds in GitHub Actions, which checks the result and uploads `_site` to an Azure Static Web App. Terraform in `infra/` describes the Azure side and is run by the author. DNS stays in Cloudflare and is edited by hand.
 
@@ -14,9 +14,9 @@
 
 - No AI-written post text anywhere: no sample, placeholder or "hello world" post. Tests that need a post use one of the author's old posts from commit `b848cb0`, in a temporary copy that is never committed.
 - This repo is public. Never commit Terraform state, the deployment token, the subscription ID, the state storage account name, or a homelab hostname or address. Never print a found hostname in a log.
-- Do not touch any DNS record except the root and `www` of `cloufish.xyz`.
+- Add one DNS record, `blog`. Do not touch any other. (Changed on 2026-12-30: the blog moved from the root of the domain to `blog.cloufish.xyz`.)
 - Azure: Static Web Apps `Free`, region `eastus2` (West Europe takes no new customers), preview environments off.
-- `url: "https://cloufish.xyz"`, `baseurl: ""`.
+- `url: "https://blog.cloufish.xyz"`, `baseurl: ""`.
 - Steps marked **[author]** need the author's sign-in or decision. Stop and wait there.
 - Ask before each push to `main`, each `terraform apply`, and each action in Task 7.
 - Pin every action outside `actions/*` to a commit SHA, with the version in a comment.
@@ -45,14 +45,14 @@
 - Test: `tools/test-checks.sh`
 
 **Interfaces:**
-- Produces: `tools/check-hostnames.sh PATH...` searches files and folders. Exit 0 if clean, 1 if it finds any `<name>.cloufish.xyz` other than `www`, 2 without arguments. Prints `path:line`, never the hostname.
+- Produces: `tools/check-hostnames.sh PATH...` searches files and folders. Exit 0 if clean, 1 if it finds any `<name>.cloufish.xyz` other than `www` and `blog`, 2 without arguments. Prints `path:line`, never the hostname.
 - Produces: `tools/check-filenames.sh` checks all tracked paths in the current git repo. Exit 1 and print the path if one contains any of `< > : " \ | ? *`, or has a part ending in a dot or space.
 
 - [ ] **Step 1:** `git switch -c relaunch`, then commit `docs/` with message `docs: add relaunch design and plan`.
 - [ ] **Step 2: Write the failing tests** in `tools/test-checks.sh`. Each case runs in a `mktemp -d` folder. Build hostnames from `D="cloufish.xyz"` so that the test file itself passes the check.
 
 ```bash
-expect 0 "root and www allowed"      check_host "https://$D and https://www.$D"
+expect 0 "root, www and blog allowed" check_host "https://$D, https://www.$D and https://blog.$D"
 expect 1 "subdomain found"           check_host "see https://private-app.$D/x"
 expect 1 "nested and upper case"     check_host "A.B.${D^^}"
 expect 0 "similar domain ignored"    check_host "mycloufish.xyz"
@@ -94,7 +94,7 @@ expect 0 "hook allows clean commit"  commit_with_hook "https://$D"
 | `title` | `Cloufish's Blog` |
 | `tagline` | `My own internet corner :)` |
 | `description` | `Notes on DevOps, homelabs, language learning and linguistics.` |
-| `url` / `baseurl` | `https://cloufish.xyz` / empty |
+| `url` / `baseurl` | `https://blog.cloufish.xyz` / empty |
 | `github.username` | `Cloufish` |
 | `twitter`, `social.email` | removed |
 | `social.name` | `Bartholomew Mokrzycki` |
@@ -136,7 +136,7 @@ You can find my projects on [GitHub](https://github.com/Cloufish) and me on [Lin
 grep -c '<entry>' _site/feed.xml                                   # 0
 ls _site/posts _site/resources _site/contribute                    # none exist
 grep -rlE 'github\.io|Bug ?Bounty|Estonian|cloufisz' _site         # no output
-grep -o 'rel="canonical" href="[^"]*"' _site/about/index.html      # https://cloufish.xyz/about/
+grep -o 'rel="canonical" href="[^"]*"' _site/about/index.html      # https://blog.cloufish.xyz/about/
 ls _site/404.html _site/robots.txt _site/staticwebapp.config.json  # all exist
 bash tools/check-hostnames.sh _site; echo $?                       # 0
 ```
@@ -172,15 +172,15 @@ bash tools/check-hostnames.sh _site; echo $?                       # 0
 - Create: `infra/versions.tf`, `infra/variables.tf`, `infra/main.tf`, `infra/outputs.tf`, `infra/backend.hcl.example`, `infra/README.md`, `infra/.terraform.lock.hcl`
 
 **Interfaces:**
-- Produces variables: `location` (string, `"eastus2"`), `domain` (string, `"cloufish.xyz"`), `custom_domains_enabled` (bool, `false`).
-- Produces resources: `azurerm_resource_group.blog` (`rg-blog`), `azurerm_static_web_app.blog` (`swa-blog`), and `azurerm_static_web_app_custom_domain.apex` and `.www`, both with `count = var.custom_domains_enabled ? 1 : 0`.
-- Produces outputs: `default_host_name`, `deployment_token` (sensitive), `apex_validation_token` (null until domains are on).
+- Produces variables: `location` (string, `"eastus2"`), `domain` (string, `"blog.cloufish.xyz"`), `custom_domain_enabled` (bool, `true`).
+- Produces resources: `azurerm_resource_group.blog` (`rg-blog`), `azurerm_static_web_app.blog` (`swa-blog`), and `azurerm_static_web_app_custom_domain.blog` with `count = var.custom_domain_enabled ? 1 : 0`.
+- Produces outputs: `default_host_name`, `deployment_token` (sensitive).
 
 - [ ] **Step 1:** Write the Terraform files.
   - `required_version = ">= 1.10"`, `azurerm ~> 5.16`, and an empty `backend "azurerm" {}` block filled from `backend.hcl`.
   - Set `resource_providers_to_register = ["Microsoft.Web"]`. Version 5 of the provider registers nothing by default, so a new subscription would fail without it.
   - The app sets `lifecycle { ignore_changes = [repository_branch, repository_url] }`, because deploys change both in Azure.
-  - `apex` uses `validation_type = "dns-txt-token"`, and `www` uses `"cname-delegation"`.
+  - The domain uses `validation_type = "cname-delegation"`.
 - [ ] **Step 2:** Run `terraform -chdir=infra fmt -check`, `terraform -chdir=infra init -backend=false` and `terraform -chdir=infra validate`. Expected: `Success! The configuration is valid.`
 - [ ] **Step 3:** Write `infra/README.md` as a PowerShell runbook, with one sentence on what each command does and why. State setup:
 
@@ -211,35 +211,27 @@ curl -s "https://$H/nope" | grep -c "misplaced that URL"        # 1 or more
 for p in / /nope /feed.xml; do curl -sI "https://$H$p" | grep -i strict-transport; done
 ```
 
-  Every `Strict-Transport-Security` line must be `max-age=31536000`, without `includeSubDomains`. **If it is still there, stop: do not start Task 5.** Attaching the domain would force HTTPS on every homelab subdomain for anyone who visits the blog.
+  Every `Strict-Transport-Security` line must be `max-age=31536000`, without `includeSubDomains`.
 
 ---
 
-### Task 5: Connect cloufish.xyz
-
-**Files:**
-- Modify: `infra/variables.tf` (default of `custom_domains_enabled` becomes `true`), `infra/README.md` (DNS steps)
+### Task 5: Connect blog.cloufish.xyz
 
 **Interfaces:**
-- Consumes: `default_host_name` and `apex_validation_token` from Task 4.
+- Consumes: `default_host_name` from Task 4.
 
-- [ ] **Step 1: [author]** In Cloudflare, export the DNS records and keep the file outside this repo. It is the backup and the list to compare with afterwards. Note which subdomains answer now.
-- [ ] **Step 2: [author]** Replace the `www` record with a CNAME to `default_host_name`, set to DNS only.
-- [ ] **Step 3:** Set `custom_domains_enabled` to `true`. **[author]** runs `plan` (expected: `2 to add`) and `apply`.
-- [ ] **Step 4: [author]** Add a TXT record at the root (`@`) with the value of `terraform -chdir=infra output -raw apex_validation_token`. Terraform does not wait for this check, so repeat `az staticwebapp hostname list -n swa-blog -g rg-blog -o table` until both names show `Ready`.
-- [ ] **Step 5: [author]** Replace the root record with a CNAME to `default_host_name`, set to DNS only.
-- [ ] **Step 6: [author]** In the Azure Portal, open the app's Custom domains page and set `cloufish.xyz` as default. If the Free plan does not allow it, set the `www` record to proxied and add a Cloudflare redirect rule from `www.cloufish.xyz/*` to `https://cloufish.xyz/`, keeping the path, with status 301.
-- [ ] **Step 7: Check the domain:**
+- [ ] **Step 1: [author]** In Cloudflare, add a CNAME record named `blog` with the value of `default_host_name`, set to DNS only. Change no other record.
+- [ ] **Step 2: [author]** Run `plan` (expected: `1 to add`) and `apply`.
+- [ ] **Step 3: Check the domain:**
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://cloufish.xyz/                                     # 200
-curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://www.cloufish.xyz/about/           # 301 or 302 https://cloufish.xyz/about/
-curl -s -o /dev/null -w '%{http_code}\n' http://cloufish.xyz/                                      # 301 or 302
-for u in https://cloufish.xyz/ https://cloufish.xyz/nope https://www.cloufish.xyz/; do curl -sI "$u" | grep -i strict-transport; done   # never includeSubDomains
+curl -s -o /dev/null -w '%{http_code}\n' https://blog.cloufish.xyz/        # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://blog.cloufish.xyz/nope    # 404
+curl -s -o /dev/null -w '%{http_code}\n' http://blog.cloufish.xyz/         # 301 or 302
+curl -sI https://blog.cloufish.xyz/ | grep -i strict-transport             # no includeSubDomains
 ```
 
-- [ ] **Step 8: [author]** Compare a new Cloudflare export with the first one. Only root and `www` may differ. Check that the subdomains noted in Step 1 still answer.
-- [ ] **Step 9:** Run `apply` once more so that Terraform records the cleared validation token, then `plan`. Expected: `No changes.` Commit `feat: serve the blog at cloufish.xyz` through a pull request.
+- [ ] **Step 4:** Run `plan`. Expected: `No changes.`
 
 ---
 
@@ -256,14 +248,14 @@ for u in https://cloufish.xyz/ https://cloufish.xyz/nope https://www.cloufish.xy
 <!-- BLOG-POST-LIST:START -->
 <!-- BLOG-POST-LIST:END -->
 
-➡️ [Read the blog](https://cloufish.xyz)
+➡️ [Read the blog](https://blog.cloufish.xyz)
 ```
 
 - [ ] **Step 2:** Update the workflow: `cron: "0 5 * * *"` plus `workflow_dispatch`; `permissions: contents: write`; `actions/checkout@v7`; `gautamkrishnar/blog-post-workflow` (`7d88c6958c21b0d0032567cd37f0eb93f1afce8b`, v1) with:
 
 | Input | Value |
 |---|---|
-| `feed_list` | `https://cloufish.xyz/feed.xml` |
+| `feed_list` | `https://blog.cloufish.xyz/feed.xml` |
 | `max_post_count` | `5` |
 | `date_format` | `UTC:d mmm yyyy` |
 | `template` | `- [$title]($url) · $date$newline` |

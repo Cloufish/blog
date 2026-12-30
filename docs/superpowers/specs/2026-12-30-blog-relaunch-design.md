@@ -6,7 +6,7 @@ Status: waiting for approval
 ## Intent
 
 Relaunch the blog as a place where Cloufish shares what they know about DevOps
-and about language learning and linguistics. Host it on Azure at `cloufish.xyz`,
+and about language learning and linguistics. Host it on Azure at `blog.cloufish.xyz`,
 because practising Azure is part of the point.
 
 ## Goals
@@ -62,7 +62,7 @@ These would make the project a failure even if everything runs:
   theme now ships itself (`app.js`, `sw.js`, `feed.xml`, `robots.txt`,
   `404.html`) go, as do the old `tools/deploy.sh` and `style.scss` override.
 - Delete everything in `_posts-bak`. `_posts` starts empty.
-- `_config.yml`: `url` is `https://cloufish.xyz`, `baseurl` is empty. Title,
+- `_config.yml`: `url` is `https://blog.cloufish.xyz`, `baseurl` is empty. Title,
   tagline, author name, avatar, time zone and dark mode stay as they are.
 - Description: "Notes on DevOps, homelabs, language learning and linguistics."
 - Tabs: Categories, Tags, Archives, About. "Resources to learn Hacking" and
@@ -83,7 +83,7 @@ One new GitHub Actions workflow, replacing the disabled one:
    "last updated" dates work.
 2. Run html-proofer on internal links.
 3. Fail if the built site contains any `*.cloufish.xyz` hostname other than
-   `www`. The check must not list real hostnames, since the repo is public.
+   `www` and `blog`. The check must not list real hostnames, since the repo is public.
 4. On `main` only, upload the built `_site` with `Azure/static-web-apps-deploy`
    and `skip_app_build: true`.
 
@@ -95,35 +95,33 @@ Pull requests run steps 1 to 3 without deploying. Changes that only touch
 ### 3. Azure, in `infra/`
 
 - `azurerm` provider 5.x: one resource group, one Static Web App (Free, East US 2,
-  preview environments off), and two custom domains.
+  preview environments off), and one custom domain.
 - State lives in a private Azure Storage container in Poland Central, created once by a short
   documented Azure CLI step. It should cost cents a month.
-- The custom domains sit behind a variable that is off at first, because the
-  `www` DNS record must exist before Azure can validate it.
+- The custom domain sits behind a variable, because its DNS record must exist
+  before Azure can validate it.
 - The author runs `az login`, `terraform plan` and `terraform apply`, with
   guidance. The deployment token goes from Terraform output straight into a
   GitHub secret and is never printed.
 
 ### 4. Domain
 
-- In Cloudflare, replace only the existing root and `www` records, which point
-  to a parking page. Every other record stays untouched.
-- Root: a TXT record for validation, then a CNAME to the Azure hostname
-  (Cloudflare flattens it). `www`: a CNAME to the same hostname.
-- Both are "DNS only", not proxied, so Azure can validate the domain and renew
-  its certificate. They point to Azure, so no home address is exposed.
-- `www` redirects to the root through Azure's "default domain" setting. This is
-  set in the portal. Microsoft's docs do not say whether the Free plan has it;
-  if not, use a Cloudflare redirect rule for `www`.
-- **Header check before attaching the domain:** look at the
-  `Strict-Transport-Security` header on the `azurestaticapps.net` address. If it
-  contains `includeSubDomains`, override it. Otherwise browsers that visit the
-  blog would force strict HTTPS on every homelab subdomain too.
+Changed on 2026-12-30: the author chose `blog.cloufish.xyz` over the root of the
+domain.
+
+- In Cloudflare, add one record: `blog`, a CNAME to the Azure hostname, set to
+  "DNS only" so Azure can validate the domain and renew its certificate. No
+  existing record changes.
+- The root and `www` keep showing the parking page. Redirecting them to the blog
+  can come later.
+- The `Strict-Transport-Security` header stays without `includeSubDomains`. On
+  `blog.cloufish.xyz` it could not reach the homelab's names anyway, because
+  they are not below `blog`.
 
 ### 5. Profile README (`Cloufish/Cloufish`)
 
 - Add a "Latest posts" section after the apps section: up to 5 posts, each with
-  title, link and date, then a link to `cloufish.xyz`.
+  title, link and date, then a link to `blog.cloufish.xyz`.
 - Update the existing workflow: new feed address, current action versions,
   explicit write permission, daily run plus a manual button. Re-enable it;
   GitHub had disabled it for inactivity. The action's keep-alive stays on.
@@ -132,7 +130,7 @@ Pull requests run steps 1 to 3 without deploying. Changes that only touch
 
 ### 6. Taking the old sites offline
 
-Only after `cloufish.xyz` works, and each with a separate confirmation:
+Only after `blog.cloufish.xyz` works, and each with a separate confirmation:
 
 - `Cloufish/blog`: turn off GitHub Pages and delete the `gh-pages` branch, which
   holds built copies of 28 old posts.
@@ -146,17 +144,16 @@ part of this project.
 
 1. Site on a branch, build passing.
 2. Azure resources, first deploy, review at the `azurestaticapps.net` address.
-3. Header check, then the domain.
+3. The domain.
 4. Profile README.
 5. Old sites offline.
 
-If the domain step goes wrong, restoring the two DNS records undoes it. The old
+If the domain step goes wrong, deleting the `blog` record undoes it. The old
 sites stay up until step 5.
 
 ## Done when
 
-- `https://cloufish.xyz` serves the new site with a valid certificate, and
-  `www` redirects to it.
+- `https://blog.cloufish.xyz` serves the new site with a valid certificate.
 - No old post is reachable on the new site, `cloufish.github.io` or
   `cloufish.github.io/blog`.
 - Existing subdomains answer as they did before.

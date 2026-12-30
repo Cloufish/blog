@@ -19,18 +19,10 @@ resource "azurerm_static_web_app" "blog" {
   }
 }
 
-resource "azurerm_static_web_app_custom_domain" "www" {
-  count = var.custom_domains_enabled ? 1 : 0
-
-  static_web_app_id = azurerm_static_web_app.blog.id
-  domain_name       = "www.${var.domain}"
-  validation_type   = "cname-delegation"
-}
-
-resource "azurerm_static_web_app_custom_domain" "apex" {
-  count = var.custom_domains_enabled ? 1 : 0
+resource "azurerm_static_web_app_custom_domain" "blog" {
+  count = var.custom_domain_enabled ? 1 : 0
 
   static_web_app_id = azurerm_static_web_app.blog.id
   domain_name       = var.domain
-  validation_type   = "dns-txt-token"
+  validation_type   = "cname-delegation"
 }

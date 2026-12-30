@@ -1,6 +1,6 @@
 # Azure setup
 
-Terraform describes the hosting: a resource group, a Static Web App on the Free plan, and the two domains. You run it from your PC, in PowerShell. GitHub Actions only uploads the finished site.
+Terraform describes the hosting: a resource group, a Static Web App on the Free plan, and the domain. You run it from your PC, in PowerShell. GitHub Actions only uploads the finished site.
 
 Never commit `backend.hcl` or anything from Terraform's state. This repo is public.
 
@@ -74,23 +74,24 @@ terraform -chdir=infra output -raw deployment_token | gh secret set AZURE_STATIC
 
 ## 5. Connect the domain
 
-The order matters. Azure checks the `www` record while Terraform runs, so that record has to exist first.
+Azure checks the DNS record while Terraform runs, so the record has to exist first.
 
-1. In Cloudflare, export the DNS records and keep the file outside this repo.
-2. Point `www` to Azure: a CNAME with the value of `terraform output -raw default_host_name`, set to **DNS only**.
-3. Set the default of `custom_domains_enabled` to `true` in `variables.tf`, then run `terraform plan` (`2 to add`) and `terraform apply`.
-4. Add a TXT record for `@` with the value of `terraform output -raw apex_validation_token`. Terraform does not wait for this check. Repeat this until both names are `Ready`:
+1. In Cloudflare, add a record. Leave all the others alone.
 
-   ```powershell
-   az staticwebapp hostname list -n swa-blog -g rg-blog -o table
-   ```
+   | Field | Value |
+   |---|---|
+   | Type | `CNAME` |
+   | Name | `blog` |
+   | Target | the value of `terraform output -raw default_host_name` |
+   | Proxy status | **DNS only** |
 
-5. Point `@` to Azure: a CNAME with the same value as `www`, also **DNS only**.
-6. In the Azure Portal, open the app's custom domains and set `cloufish.xyz` as the default, so that `www` redirects to it.
-7. Run `terraform apply` once more. Azure clears the validation token after use, and this records that. After it, `terraform plan` should say `No changes`.
+2. Run `terraform plan` (`1 to add`), then `terraform apply`. It waits until Azure has checked the record.
+3. Open <https://blog.cloufish.xyz>. The certificate can take a few minutes.
 
-Keep both records on **DNS only**. Azure renews the certificate by itself, and needs to see that the domain points to it.
+Keep the record on **DNS only**. Azure renews the certificate by itself, and needs to see that the domain points to it.
+
+When building from scratch, run step 3 with `terraform apply "-var=custom_domain_enabled=false"`, because the record cannot exist before the site does.
 
 ## Remove everything
 
-`terraform destroy` removes the site. `az group delete -n rg-tfstate` removes the state storage. Remove the DNS records first, so the domain does not point to an address someone else could claim.
+`terraform destroy` removes the site. `az group delete -n rg-tfstate` removes the state storage. Remove the `blog` DNS record first, so the domain does not point to an address someone else could claim.
