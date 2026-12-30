@@ -259,6 +259,7 @@ curl -sI https://blog.cloufish.xyz/ | grep -i strict-transport             # no 
 | `max_post_count` | `5` |
 | `date_format` | `UTC:d mmm yyyy` |
 | `template` | `- [$title]($url) · $date$newline` |
+| `tag_post_pre_newline` | `true` (otherwise the first post is not shown as a list item) |
 
 - [ ] **Step 3: [author]** Review the diff and approve the push, since this page is public.
 - [ ] **Step 4:** Run `gh workflow enable blog-post-workflow.yml -R Cloufish/Cloufish`, then start it with `gh workflow run`. Expected: it succeeds, logs `0 blog posts fetched`, and leaves the README unchanged.

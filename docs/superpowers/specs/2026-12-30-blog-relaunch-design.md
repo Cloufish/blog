@@ -112,8 +112,8 @@ domain.
 - In Cloudflare, add one record: `blog`, a CNAME to the Azure hostname, set to
   "DNS only" so Azure can validate the domain and renew its certificate. No
   existing record changes.
-- The root and `www` keep showing the parking page. Redirecting them to the blog
-  can come later.
+- The root and `www` redirect to the blog through a Cloudflare rule, added by hand
+  at launch. The rule names both hosts exactly, so no other subdomain is affected.
 - The `Strict-Transport-Security` header stays without `includeSubDomains`. On
   `blog.cloufish.xyz` it could not reach the homelab's names anyway, because
   they are not below `blog`.

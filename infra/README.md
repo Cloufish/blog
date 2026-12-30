@@ -66,7 +66,7 @@ terraform apply
 
 ## 4. Give GitHub the deployment token
 
-In Git Bash, from the root of this repo. The token goes straight to GitHub without being shown.
+In **Git Bash**, from the root of this repo. The token goes straight to GitHub without being shown. Don't use PowerShell for this: it can add hidden characters, and Azure then answers `deployment_token provided was invalid`.
 
 ```bash
 terraform -chdir=infra output -raw deployment_token | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN -R Cloufish/blog
@@ -89,6 +89,10 @@ Azure checks the DNS record while Terraform runs, so the record has to exist fir
 3. Open <https://blog.cloufish.xyz>. The certificate can take a few minutes.
 
 Keep the record on **DNS only**. Azure renews the certificate by itself, and needs to see that the domain points to it.
+
+The Free plan allows two custom domains. To change the address, detach the old one first (`custom_domain_enabled` set to `false`, then `apply`), and only then attach the new one. Don't detach a domain that is still `Validating`: Azure can take very long to remove it.
+
+`cloufish.xyz` and `www` are not attached to Azure. A Cloudflare redirect rule, set by hand, sends both to the blog. It must name those two hosts exactly. A wildcard would also catch every other service on the domain.
 
 When building from scratch, run step 3 with `terraform apply "-var=custom_domain_enabled=false"`, because the record cannot exist before the site does.
 

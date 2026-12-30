@@ -42,3 +42,11 @@ git config core.hooksPath tools/hooks
 The hook does not run for edits made on github.com. There, the build still refuses to publish the site, but the text is already public in the repo.
 
 The build also fails on broken internal links and on file names that Windows cannot store.
+
+## Latest posts on the GitHub profile
+
+A workflow in [Cloufish/Cloufish](https://github.com/Cloufish/Cloufish) reads the blog's feed once a day and lists the five newest posts on the profile. GitHub pauses scheduled workflows after 60 days without a commit in that repo, and the workflow only prevents that once the feed has a post. If the list stops updating, turn it on again:
+
+```bash
+gh workflow enable blog-post-workflow.yml -R Cloufish/Cloufish
+```
