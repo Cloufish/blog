@@ -82,13 +82,18 @@ One new GitHub Actions workflow, replacing the disabled one:
 1. Build with Jekyll in production mode, with full git history so
    "last updated" dates work.
 2. Run html-proofer on internal links.
-3. Fail if the built site contains any `*.cloufish.xyz` hostname other than
-   `www` and `blog`. The check must not list real hostnames, since the repo is public.
+3. Fail if this repo's files, their names or the built site contain any
+   `*.cloufish.xyz` hostname other than `www` and `blog`. The check must not list real hostnames, since the repo is public.
 4. On `main` only, upload the built `_site` with `Azure/static-web-apps-deploy`
    and `skip_app_build: true`.
 
-Pull requests run steps 1 to 3 without deploying. Changes that only touch
-`infra/`, `docs/` or the README do not deploy.
+Pull requests run steps 1 to 3 without deploying. Every push to `main` runs all
+four, including changes to `infra/`, `docs/` or the README: the hostname check has
+to see those too, and deploying an unchanged site does no harm.
+
+The build also fails when a post would be left out or damaged without a word:
+settings at the top that cannot be read, or a wrong file name in `_posts`. Code
+such as `{{ }}` in posts is shown as written.
 
 `staticwebapp.config.json` sets the 404 page and response headers.
 

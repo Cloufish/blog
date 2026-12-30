@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#
+# Stop a commit whose message contains a private hostname. This repo is public.
+#
+# Turn on with: git config core.hooksPath tools/hooks
+
+set -eu
+
+bash "$(dirname "$0")/../check-hostnames.sh" "$1" || {
+  echo "Commit stopped. Remove the hostname from the commit message."
+  exit 1
+}
