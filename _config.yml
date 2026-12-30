@@ -156,6 +156,10 @@ paginate: 10
 # The base URL of your site
 baseurl: ""
 
+# Stop the build when the settings at the top of a post cannot be read,
+# instead of publishing the post without its title.
+strict_front_matter: true
+
 # ------------ The following options are not recommended to be modified ------------------
 
 kramdown:
@@ -186,6 +190,9 @@ defaults:
       # DO NOT modify the following parameter unless you are confident enough
       # to update the code of all other post links in this project.
       permalink: /posts/:title/
+      # Show {{ }} and {% %} in posts as written, as in Helm, Ansible or GitHub Actions code.
+      # A post that uses Chirpy's {% include embed/... %} needs `render_with_liquid: true`.
+      render_with_liquid: false
   - scope:
       path: _drafts
     values:

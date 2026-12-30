@@ -46,7 +46,8 @@ if $prod; then
   command="JEKYLL_ENV=production $command"
 fi
 
-if [ -e /proc/1/cgroup ] && grep -q docker /proc/1/cgroup; then
+# File changes are not announced inside Docker, or in WSL for files on a Windows drive
+if grep -qs docker /proc/1/cgroup || grep -qsi microsoft /proc/version; then
   command="$command --force_polling"
 fi
 
