@@ -17,19 +17,19 @@ The first command opens a browser. The second shows which subscription everythin
 
 Terraform remembers what it created in a state file. That file contains the deployment token, so it goes into private storage in Azure.
 
-Run these in one PowerShell window, because `$sa` and `$scope` are reused.
+Run these one at a time in the same PowerShell window, because `$sa` and `$scope` are reused. If one shows an error, stop there: the ones after it depend on it.
 
 ```powershell
 # Let this subscription use storage accounts
 az provider register --namespace Microsoft.Storage --wait
 
 # A separate group, so deleting the blog never deletes its state
-az group create -n rg-tfstate -l westeurope
+az group create -n rg-tfstate -l polandcentral
 
 # Storage names are unique across all of Azure, hence the random number.
 # No public access, and no shared keys: only your own sign-in works.
 $sa = "stblogtf" + (Get-Random -Minimum 100000 -Maximum 999999)
-az storage account create -n $sa -g rg-tfstate --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false
+az storage account create -n $sa -g rg-tfstate -l polandcentral --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false
 
 # Keep old versions of the state, in case one gets damaged
 az storage account blob-service-properties update --account-name $sa -g rg-tfstate --enable-versioning true
@@ -50,6 +50,8 @@ Then write the settings file, from the root of this repo:
 ```powershell
 (Get-Content infra\backend.hcl.example) -replace 'storage_account_name = ""', "storage_account_name = `"$sa`"" | Set-Content -Encoding ascii infra\backend.hcl
 ```
+
+If Azure says a region is `not accepting new customers`, use another one, such as `swedencentral` or `northeurope`.
 
 ## 3. Create the site
 

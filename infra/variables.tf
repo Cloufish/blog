@@ -1,7 +1,7 @@
 variable "location" {
-  description = "Azure region. Static Web Apps is only offered in a few."
+  description = "Azure region. Only five offer Static Web Apps, and West Europe takes no new customers. Pages are served worldwide either way."
   type        = string
-  default     = "westeurope"
+  default     = "eastus2"
 }
 
 variable "domain" {

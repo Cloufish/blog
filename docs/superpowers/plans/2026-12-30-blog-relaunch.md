@@ -15,7 +15,7 @@
 - No AI-written post text anywhere: no sample, placeholder or "hello world" post. Tests that need a post use one of the author's old posts from commit `b848cb0`, in a temporary copy that is never committed.
 - This repo is public. Never commit Terraform state, the deployment token, the subscription ID, the state storage account name, or a homelab hostname or address. Never print a found hostname in a log.
 - Do not touch any DNS record except the root and `www` of `cloufish.xyz`.
-- Azure: Static Web Apps `Free`, region `westeurope`, preview environments off.
+- Azure: Static Web Apps `Free`, region `eastus2` (West Europe takes no new customers), preview environments off.
 - `url: "https://cloufish.xyz"`, `baseurl: ""`.
 - Steps marked **[author]** need the author's sign-in or decision. Stop and wait there.
 - Ask before each push to `main`, each `terraform apply`, and each action in Task 7.
@@ -172,7 +172,7 @@ bash tools/check-hostnames.sh _site; echo $?                       # 0
 - Create: `infra/versions.tf`, `infra/variables.tf`, `infra/main.tf`, `infra/outputs.tf`, `infra/backend.hcl.example`, `infra/README.md`, `infra/.terraform.lock.hcl`
 
 **Interfaces:**
-- Produces variables: `location` (string, `"westeurope"`), `domain` (string, `"cloufish.xyz"`), `custom_domains_enabled` (bool, `false`).
+- Produces variables: `location` (string, `"eastus2"`), `domain` (string, `"cloufish.xyz"`), `custom_domains_enabled` (bool, `false`).
 - Produces resources: `azurerm_resource_group.blog` (`rg-blog`), `azurerm_static_web_app.blog` (`swa-blog`), and `azurerm_static_web_app_custom_domain.apex` and `.www`, both with `count = var.custom_domains_enabled ? 1 : 0`.
 - Produces outputs: `default_host_name`, `deployment_token` (sensitive), `apex_validation_token` (null until domains are on).
 
@@ -188,9 +188,9 @@ bash tools/check-hostnames.sh _site; echo $?                       # 0
 az login
 az account show --query "{name:name, id:id}"
 az provider register --namespace Microsoft.Storage --wait
-az group create -n rg-tfstate -l westeurope
+az group create -n rg-tfstate -l polandcentral
 $sa = "stblogtf" + (Get-Random -Minimum 100000 -Maximum 999999)
-az storage account create -n $sa -g rg-tfstate --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false
+az storage account create -n $sa -g rg-tfstate -l polandcentral --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false
 az storage account blob-service-properties update -n $sa -g rg-tfstate --enable-versioning true
 az role assignment create --assignee (az ad signed-in-user show --query id -o tsv) --role "Storage Blob Data Contributor" --scope (az storage account show -n $sa -g rg-tfstate --query id -o tsv)
 az storage container create -n tfstate --account-name $sa --auth-mode login

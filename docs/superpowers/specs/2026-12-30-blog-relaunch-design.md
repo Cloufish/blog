@@ -94,9 +94,9 @@ Pull requests run steps 1 to 3 without deploying. Changes that only touch
 
 ### 3. Azure, in `infra/`
 
-- `azurerm` provider 5.x: one resource group, one Static Web App (Free, West
-  Europe, preview environments off), and two custom domains.
-- State lives in a private Azure Storage container, created once by a short
+- `azurerm` provider 5.x: one resource group, one Static Web App (Free, East US 2,
+  preview environments off), and two custom domains.
+- State lives in a private Azure Storage container in Poland Central, created once by a short
   documented Azure CLI step. It should cost cents a month.
 - The custom domains sit behind a variable that is off at first, because the
   `www` DNS record must exist before Azure can validate it.
