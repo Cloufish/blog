@@ -7,6 +7,10 @@
   icon: "fab fa-linkedin"
   url: "https://www.linkedin.com/in/cloufish"
 
+- type: hardcover
+  icon: "fas fa-book-open"
+  url: "https://hardcover.app/@Cloufish"
+
 - type: rss
   icon: "fas fa-rss"
   noblank: true
